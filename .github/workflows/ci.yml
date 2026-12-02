@@ -27,21 +27,27 @@ jobs:
         with:
           node-version: "26"
           cache: "npm"
-          cache-dependency-path: assets/visualisation/package-lock.json
+          cache-dependency-path: |
+            assets/visualisation/package-lock.json
+            assets/camera/package-lock.json
       - name: Install JS dependencies
-        run: npm ci
-        working-directory: assets/visualisation
+        run: |
+          npm ci --prefix assets/visualisation
+          npm ci --prefix assets/camera
       - name: Build JS assets
-        run: npm run build
-        working-directory: assets/visualisation
+        run: |
+          npm run build --prefix assets/visualisation
+          npm run build --prefix assets/camera
       - name: Verify built assets exist
-        run: test -f priv/static/visualisation.js
+        run: test -f priv/static/visualisation.js && test -f priv/static/camera.js
 
   CI:
     needs: build-assets
     uses: beam-bots/.github/.github/workflows/elixir-ci.yml@4468b9f9416e7d4897af70b37aa4d2d67f466926 # main
     with:
       enable-docs-deploy: true
+      enable-npm-test: true
+      npm-directory: assets/camera
       enable-release: false
     secrets:
       HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
@@ -59,13 +65,17 @@ jobs:
         with:
           node-version: "26"
           cache: "npm"
-          cache-dependency-path: assets/visualisation/package-lock.json
+          cache-dependency-path: |
+            assets/visualisation/package-lock.json
+            assets/camera/package-lock.json
       - name: Install JS dependencies
-        run: npm ci
-        working-directory: assets/visualisation
+        run: |
+          npm ci --prefix assets/visualisation
+          npm ci --prefix assets/camera
       - name: Build JS assets
-        run: npm run build
-        working-directory: assets/visualisation
+        run: |
+          npm run build --prefix assets/visualisation
+          npm run build --prefix assets/camera
       - name: Extract release notes from CHANGELOG.md
         id: extract-notes
         run: |

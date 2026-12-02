@@ -28,7 +28,7 @@ BB Kino provides a suite of interactive widgets for working with BB robots in Li
 - **Event Stream Widget** - Real-time message monitoring with path filtering and pause/resume
 - **Command Widget** - Dynamic forms for executing robot commands with argument validation
 - **3D Visualisation Widget** - Interactive Three.js rendering with real-time joint updates
-- **Camera Widget** - Automatic camera discovery with live MJPEG previews
+- **Camera Widget** - Automatic camera discovery with live WebRTC previews and estimator annotations
 - **Manage Robot Smart Cell** - Unified dashboard combining all widgets
 
 ## Installation
@@ -135,22 +135,26 @@ Interactive Three.js-based robot visualisation:
 
 ### Camera Widget
 
-Lists every camera the robot declares and previews the running ones:
+Lists every camera the robot declares and previews them over WebRTC, with
+estimator annotations drawn over the video:
 
 ```elixir
-BB.Kino.camera(MyRobot, endpoint: "http://robot.local:4000/robot")
+BB.Kino.camera(MyRobot)
 ```
 
 - Discovery needs no configuration, and works whether or not a camera is running
 - A camera declared but offline is shown as offline rather than hidden
-- Frames do **not** travel through Livebook: each preview is an `<img>` in your
-  browser fetching MJPEG from a mounted `bb_liveview` dashboard
-- `:endpoint` is that dashboard's address **as your browser reaches it** —
-  there is no default, because the Livebook runtime is frequently not the
-  machine you are reading the notebook on. It can also be set with
-  `config :bb_kino, :dashboard_url` or pasted into the widget
-- An HTTPS notebook cannot load an `http://` stream; browsers block it as mixed
-  content
+- A camera that is already capturing previews straight away; one that isn't
+  waits until you start it, so opening a notebook doesn't switch cameras on
+- Anything an estimator under the camera publishes that implements
+  `BB.Camera.Annotation` — object-detection boxes, marker outlines — is drawn
+  over the picture, one toggleable layer per estimator
+- Frames do **not** travel through Livebook, only the signalling that sets up
+  each stream. The video goes straight from the notebook's runtime to your
+  browser, so a browser that can't reach the runtime needs STUN or TURN servers:
+  `ice_servers: [...]`, or `config :bb_kino, :ice_servers`
+- Needs `bb_camera` and a driver to find cameras, and `bb_camera_webrtc` to
+  preview them
 
 ## Requirements
 

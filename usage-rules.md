@@ -44,7 +44,7 @@ BB.Kino.events(MyRobot)         # live stream of BB PubSub messages
 BB.Kino.commands(MyRobot)       # tabbed forms to run the robot's commands
 BB.Kino.visualisation(MyRobot)  # interactive 3D view, live joint updates
 BB.Kino.parameters(MyRobot)     # view/edit robot parameters
-BB.Kino.camera(MyRobot, endpoint: "http://robot.local:4000/robot")  # camera previews
+BB.Kino.camera(MyRobot)         # camera previews over WebRTC, with annotations
 ```
 
 Compose several into one dashboard with `Kino.Layout`:
@@ -66,35 +66,38 @@ Livebook), enter the robot module, and pick which widgets to show.
 ## Cameras
 
 `BB.Kino.camera/2` discovers every camera the robot declares — a `BB.Sensor`
-that also implements `BB.Camera` — and previews the ones that are running.
+that also implements `BB.Camera` — and previews them over WebRTC.
 
 ```elixir
-BB.Kino.camera(MyRobot, endpoint: "http://robot.local:4000/robot")
+BB.Kino.camera(MyRobot)
+BB.Kino.camera(MyRobot, ice_servers: [%{urls: "stun:stun.example.com:3478"}])
 ```
 
-1. **Frames do not come through Livebook.** The widget sends only metadata.
-   Each preview is an `<img>` in the notebook's browser fetching MJPEG
-   directly from a mounted `bb_liveview` dashboard. Never push image data
-   through a widget channel.
-2. **`:endpoint` is the dashboard's address as the browser sees it**, and
-   there is no default. The Livebook runtime is often not the machine the
-   notebook is being read on — a Nerves device, a container, a remote node — so
-   `localhost` would mean the reader's own machine. Set it per widget, or once
-   with `config :bb_kino, :dashboard_url, "…"`, or paste it into the widget's
-   own field.
-3. **HTTPS is not optional if the notebook is HTTPS.** A browser blocks an
-   `http://` stream inside an HTTPS page as mixed content, usually silently.
-4. **Discovery works without an endpoint.** Cameras are listed either way, and
-   a camera declared but not running is shown as offline rather than hidden.
-5. **`bb_camera` is optional.** Without it there are no cameras and the widget
-   says so.
+1. **Frames do not come through Livebook.** The widget's connection carries
+   only metadata and WebRTC signalling; the video goes straight from the
+   notebook's runtime to the browser. Never push image data through a widget
+   channel.
+2. **The browser has to reach the runtime, not just Livebook.** With the
+   runtime in a container, on a remote node or behind NAT it may not, and the
+   preview never connects. Pass STUN or TURN servers as `:ice_servers`, or set
+   them once with `config :bb_kino, :ice_servers, [...]`. None by default.
+3. **Opening the widget doesn't switch a camera on.** A camera already
+   capturing previews at once; one that isn't waits for the viewer to start
+   it.
+4. **Annotations are automatic.** Anything published beneath a watched
+   camera's topic whose payload implements `BB.Camera.Annotation` is drawn
+   over the video, one toggleable layer per publishing path. Nest the
+   estimator under the camera; there is nothing to configure in the widget.
+5. **`bb_camera` and `bb_camera_webrtc` are optional.** Without `bb_camera`
+   there are no cameras and the widget says so; without `bb_camera_webrtc`
+   they are listed but not previewed.
 
-The **Manage robot** Smart Cell has a Cameras toggle and a Dashboard URL field
-that feed the same widget.
+The **Manage robot** Smart Cell has a Cameras toggle that adds the same
+widget.
 
 ## Event stream options
 
-`BB.Kino.events/2` is the only widget that takes options; all are optional:
+`BB.Kino.events/2` takes these options; all are optional:
 
 ```elixir
 BB.Kino.events(MyRobot,
@@ -119,9 +122,6 @@ BB.Kino.events(MyRobot,
 - **Don't build a widget before the robot is started.** The module only has to
   export `robot/0` to pass validation, but the widget immediately queries
   runtime state and subscribes to PubSub — do `MyRobot.start_link()` first.
-- **Don't guess the camera endpoint.** `http://localhost:4000` resolves in the
-  reader's browser, not on the robot; if the runtime is remote it points at
-  nothing. Ask for the real address.
 - **Don't expect output outside Livebook.** The return value is a live Kino
   widget; calling these from plain IEx or a script renders nothing useful.
 

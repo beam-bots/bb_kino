@@ -62,17 +62,18 @@ defmodule BB.Kino do
   @doc """
   Creates a camera widget for the robot.
 
-  Discovers every camera the robot declares and previews those that are
-  running. Frames do not travel through Livebook: previews are fetched by the
-  notebook's browser straight from a mounted `bb_liveview` dashboard, so
-  `:endpoint` must be that dashboard's address *as the browser sees it*.
+  Discovers every camera the robot declares and previews them over WebRTC,
+  with estimator annotations drawn over the video. Frames do not travel
+  through Livebook, only the signalling that sets each stream up. Previews
+  need `bb_camera_webrtc`; without it the cameras are listed but not played.
 
-  Without an endpoint the widget still lists the cameras and offers a field to
-  enter one.
+  `:ice_servers` gives a browser that can't reach the notebook's runtime
+  directly a way through, and falls back to `config :bb_kino, :ice_servers`.
+  See `BB.Kino.Camera`.
 
   ## Example
 
-      BB.Kino.camera(MyRobot, endpoint: "http://robot.local:4000/robot")
+      BB.Kino.camera(MyRobot)
   """
   @spec camera(module(), keyword()) :: Kino.JS.Live.t()
   defdelegate camera(robot_module, opts \\ []), to: BB.Kino.Camera, as: :new

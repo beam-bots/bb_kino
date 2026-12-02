@@ -28,7 +28,7 @@ defmodule BB.Kino.MixProject do
     ]
   end
 
-  defp dialyzer, do: []
+  defp dialyzer, do: [plt_add_apps: [:ex_unit, :mix]]
 
   defp package do
     [
@@ -68,8 +68,14 @@ defmodule BB.Kino.MixProject do
 
   defp aliases do
     [
-      "assets.setup": ["cmd --cd assets/visualisation npm install"],
-      "assets.build": ["cmd --cd assets/visualisation npm run build"]
+      "assets.setup": [
+        "cmd --cd assets/visualisation npm install",
+        "cmd --cd assets/camera npm install"
+      ],
+      "assets.build": [
+        "cmd --cd assets/visualisation npm run build",
+        "cmd --cd assets/camera npm run build"
+      ]
     ]
   end
 
@@ -77,6 +83,19 @@ defmodule BB.Kino.MixProject do
   defp deps do
     [
       {:bb, bb_dep("~> 0.33")},
+
+      # Cameras and their previews. Both are optional: without `bb_camera` a
+      # robot has no cameras to show, and without `bb_camera_webrtc` the
+      # camera widget lists them but can't preview them. See
+      # `BB.Kino.Shared.CameraSource.BBCamera`.
+      optional(:bb_camera, bb_dep("~> 0.3", :bb_camera)),
+      optional(:bb_camera_webrtc, bb_dep("~> 0.1 and >= 0.1.1", :bb_camera_webrtc)),
+
+      # Membrane's `ratio` still declares `decimal ~> 1.6 or ~> 2.0`, which
+      # would hold this tree down on a `decimal` with open DoS advisories.
+      # `ratio` treats `decimal` as optional, so overriding is safe; Mix only
+      # honours it from the top-level project.
+      {:decimal, "~> 3.0", override: true, only: [:dev, :test]},
       {:kino, "~> 0.18"},
 
       # dev/test
@@ -94,12 +113,17 @@ defmodule BB.Kino.MixProject do
   defp elixirc_paths(env) when env in [:dev, :test], do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
-  defp bb_dep(default) do
+  defp bb_dep(default, package \\ :bb) do
     case System.get_env("BB_VERSION") do
       nil -> default
-      "local" -> [path: "../bb", override: true]
-      "main" -> [git: "https://github.com/beam-bots/bb.git", override: true]
+      "local" -> [path: "../#{package}", override: true]
+      "main" -> [git: "https://github.com/beam-bots/#{package}.git", override: true]
       version -> "~> #{version}"
     end
   end
+
+  defp optional(app, requirement) when is_binary(requirement),
+    do: {app, requirement, optional: true}
+
+  defp optional(app, opts), do: {app, Keyword.put(opts, :optional, true)}
 end
