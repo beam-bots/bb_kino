@@ -1,0 +1,14 @@
+{
+  "name": "bb-kino-camera",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --outfile=../../priv/static/camera.js --format=esm --target=es2020",
+    "test": "node --test 'test/**/*.test.js'",
+    "watch": "esbuild src/main.js --bundle --outfile=../../priv/static/camera.js --format=esm --target=es2020 --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
