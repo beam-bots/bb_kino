@@ -11,6 +11,13 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.6.0](https://github.com/beam-bots/bb_kino/compare/v0.5.0...v0.6.0) (2026-12-03)
+### Breaking Changes:
+
+* preview cameras over WebRTC with annotations (#196) by James Harton
+
+
+
 ## [v0.5.0](https://github.com/beam-bots/bb_kino/compare/v0.4.5...v0.5.0) (2026-11-19)
 
 
