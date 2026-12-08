@@ -276,6 +276,41 @@ describe("primitiveShapes", () => {
     assert.equal(primitiveShapes(odd)[0].attributes.d, "M0,0 L10,0");
   });
 
+  test("draws a polygon's rings as one path, filled even-odd so inner rings are holes", () => {
+    const polygon = {
+      kind: "polygon",
+      rings: [
+        [
+          [0, 0],
+          [10, 0],
+          [10, 10],
+        ],
+        [
+          [2, 1],
+          [8, 1],
+          [8, 7],
+        ],
+      ],
+      outline_color: RED,
+      fill_color: { red: 0, green: 0, blue: 1, alpha: 0.5 },
+      thickness: 2,
+    };
+
+    assert.deepEqual(primitiveShapes(polygon), [
+      {
+        tag: "path",
+        attributes: {
+          d: "M0,0 L10,0 L10,10 Z M2,1 L8,1 L8,7 Z",
+          "fill-rule": "evenodd",
+          fill: "rgba(0, 0, 255, 0.5)",
+          stroke: "rgba(255, 0, 0, 1)",
+          "stroke-width": 2,
+          "stroke-linejoin": "round",
+        },
+      },
+    ]);
+  });
+
   test("draws nothing for a points type it doesn't know", () => {
     assert.deepEqual(primitiveShapes(points("triangle_list")), []);
   });
