@@ -32,7 +32,8 @@ end
 
 defmodule BB.Kino.Test.JointRobot do
   @moduledoc """
-  A robot with one driven joint, for exercising the joint control sliders.
+  A robot with one driven joint, plus an undriven joint and a joint that
+  mimics it, for exercising the joint control sliders.
   """
   use BB
 
@@ -56,7 +57,35 @@ defmodule BB.Kino.Test.JointRobot do
 
         sensor(:motor_position, {BB.Sensor.OpenLoopPositionEstimator, actuator: :motor})
 
-        link(:arm_link)
+        link :arm_link do
+          joint :thumb do
+            type(:revolute)
+
+            limit do
+              lower(~u(-90 degree))
+              upper(~u(90 degree))
+              effort(~u(10 newton_meter))
+              velocity(~u(180 degree_per_second))
+            end
+
+            link(:thumb_link)
+          end
+
+          joint :finger do
+            type(:revolute)
+
+            limit do
+              lower(~u(-90 degree))
+              upper(~u(90 degree))
+              effort(~u(10 newton_meter))
+              velocity(~u(180 degree_per_second))
+            end
+
+            sensor(:mimic, {BB.Sensor.Mimic, source: :thumb, multiplier: -1.0})
+
+            link(:finger_link)
+          end
+        end
       end
     end
   end

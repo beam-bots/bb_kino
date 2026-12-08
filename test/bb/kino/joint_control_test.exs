@@ -30,4 +30,17 @@ defmodule BB.Kino.JointControlTest do
       assert message =~ "does not accept"
     end)
   end
+
+  test "a simulated joint drives the joints that mimic it" do
+    BB.subscribe(JointRobot, [:sensor], message_types: [BB.Message.Sensor.JointState])
+
+    kino = JointControl.new(JointRobot)
+    connect(kino)
+
+    push_event(kino, "set_position", %{"joint" => "thumb", "position" => 0.5})
+
+    assert_receive {:bb, _path, %BB.Message{payload: %{names: [:finger], positions: [position]}}}
+
+    assert_in_delta position, -0.5, 1.0e-9
+  end
 end
