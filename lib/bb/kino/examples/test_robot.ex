@@ -105,7 +105,8 @@ defmodule BB.Kino.Examples.TestRobot do
           efforts: [0.0]
         )
 
-      BB.publish(robot, [:sensor, :simulated], msg)
+      {:ok, joint_path} = BB.Robot.path_to(RobotRuntime.get_robot(robot), joint_name)
+      BB.publish(robot, [:sensor | joint_path], msg)
     end
   end
 
@@ -168,17 +169,20 @@ defmodule BB.Kino.Examples.TestRobot do
     def result(%{result: result}), do: {:ok, result}
 
     defp publish_joint_positions(robot, joint_positions) do
-      {names, positions} = Enum.unzip(joint_positions)
+      robot_struct = RobotRuntime.get_robot(robot)
 
-      {:ok, msg} =
-        BB.Message.new(BB.Message.Sensor.JointState, :simulated,
-          names: names,
-          positions: positions,
-          velocities: List.duplicate(0.0, length(names)),
-          efforts: List.duplicate(0.0, length(names))
-        )
+      for {joint_name, position} <- joint_positions do
+        {:ok, msg} =
+          BB.Message.new(BB.Message.Sensor.JointState, :simulated,
+            names: [joint_name],
+            positions: [position * 1.0],
+            velocities: [0.0],
+            efforts: [0.0]
+          )
 
-      BB.publish(robot, [:sensor, :simulated], msg)
+        {:ok, joint_path} = BB.Robot.path_to(robot_struct, joint_name)
+        BB.publish(robot, [:sensor | joint_path], msg)
+      end
     end
   end
 
@@ -289,29 +293,20 @@ defmodule BB.Kino.Examples.TestRobot do
     def result(%{result: result}), do: {:ok, result}
 
     defp publish_positions(robot, shoulder, elbow) do
-      joint_names =
-        robot
-        |> RobotRuntime.get_robot()
-        |> Map.get(:joints)
-        |> Map.keys()
+      robot_struct = RobotRuntime.get_robot(robot)
 
-      {names, positions} =
-        [{:shoulder_joint, shoulder}, {:elbow_joint, elbow}]
-        |> Enum.filter(fn {name, _} -> name in joint_names end)
-        |> Enum.unzip()
-
-      unless Enum.empty?(names) do
-        count = length(names)
-
+      for {joint_name, position} <- [shoulder_joint: shoulder, elbow_joint: elbow],
+          Map.has_key?(robot_struct.joints, joint_name) do
         {:ok, msg} =
           BB.Message.new(BB.Message.Sensor.JointState, :simulated,
-            names: names,
-            positions: positions,
-            velocities: List.duplicate(0.0, count),
-            efforts: List.duplicate(0.0, count)
+            names: [joint_name],
+            positions: [position * 1.0],
+            velocities: [0.0],
+            efforts: [0.0]
           )
 
-        BB.publish(robot, [:sensor, :simulated], msg)
+        {:ok, joint_path} = BB.Robot.path_to(robot_struct, joint_name)
+        BB.publish(robot, [:sensor | joint_path], msg)
       end
     end
   end

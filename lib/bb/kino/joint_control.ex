@@ -216,7 +216,8 @@ defmodule BB.Kino.JointControl do
         efforts: [0.0]
       )
 
-    BB.publish(ctx.assigns.robot, [:sensor, :simulated], msg)
+    {:ok, joint_path} = BB.Robot.path_to(ctx.assigns.robot_struct, joint_name)
+    BB.publish(ctx.assigns.robot, [:sensor | joint_path], msg)
 
     assign(ctx, joints: updated_joints)
   end
