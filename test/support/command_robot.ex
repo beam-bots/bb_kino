@@ -20,7 +20,8 @@ end
 
 defmodule BB.Kino.Test.CommandRobot do
   @moduledoc """
-  A minimal robot exposing a single continuous command, for widget tests.
+  A minimal robot exposing a single continuous command in a category, for
+  widget tests.
   """
   use BB
 
@@ -29,9 +30,14 @@ defmodule BB.Kino.Test.CommandRobot do
   end
 
   commands do
+    category :motion do
+      concurrency_limit(1)
+    end
+
     command :run_forever do
       handler(BB.Kino.Test.RunForever)
       allowed_states([:disarmed])
+      category(:motion)
     end
   end
 
