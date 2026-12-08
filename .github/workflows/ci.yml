@@ -43,7 +43,7 @@ jobs:
 
   CI:
     needs: build-assets
-    uses: beam-bots/.github/.github/workflows/elixir-ci.yml@46b83b6f4e0afdc2867c639385611b62c0386ef5 # main
+    uses: beam-bots/.github/.github/workflows/elixir-ci.yml@8485341a2b3bd3a80022c899e4af6e8668342886 # main
     with:
       enable-docs-deploy: true
       enable-npm-test: true
