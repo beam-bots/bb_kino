@@ -82,6 +82,8 @@ function primitiveShapes(primitive) {
   switch (primitive.kind) {
     case "points":
       return pointsShapes(primitive);
+    case "polygon":
+      return [polygonShape(primitive)];
     case "circle":
       return [circleShape(primitive)];
     case "text":
@@ -117,6 +119,19 @@ function pointsShapes({ type, points, outline_color, fill_color, thickness }) {
     default:
       return [];
   }
+}
+function polygonShape({ rings, outline_color, fill_color, thickness }) {
+  return {
+    tag: "path",
+    attributes: {
+      d: rings.map((ring) => `M${ring.map(([x, y]) => `${x},${y}`).join(" L")} Z`).join(" "),
+      "fill-rule": "evenodd",
+      fill: colour(fill_color),
+      stroke: colour(outline_color),
+      "stroke-width": thickness,
+      "stroke-linejoin": "round"
+    }
+  };
 }
 function circleShape({ position: [cx, cy], diameter, outline_color, fill_color, thickness }) {
   return {

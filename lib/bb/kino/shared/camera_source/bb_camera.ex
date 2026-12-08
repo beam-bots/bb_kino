@@ -119,7 +119,8 @@ defmodule BB.Kino.Shared.CameraSource.BBCamera do
     }
   end
 
-  # The kind is the primitive's own name - `Points`, `Circle` or `Text` - which
+  # The kind is the primitive's own name - `Points`, `Polygon`, `Circle` or
+  # `Text` - which
   # spares matching on structs that may not exist when this is compiled.
   defp describe_primitive(%module{} = primitive) do
     kind = module |> Module.split() |> List.last() |> Macro.underscore()
