@@ -67,6 +67,7 @@ defmodule BB.Kino.Command do
   defp discover_commands(robot_module) do
     robot_module
     |> DslInfo.commands()
+    |> Enum.filter(&is_struct(&1, BB.Dsl.Command))
     |> Enum.map(&format_command/1)
     |> Enum.sort_by(& &1.name)
   end
