@@ -11,6 +11,17 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v0.6.2](https://github.com/beam-bots/bb_kino/compare/v0.6.1...v0.6.2) (2026-12-09)
+
+
+
+
+### Bug Fixes:
+
+* skip command categories when discovering a robot's commands (#206) by James Harton
+
+* publish simulated joint positions on each joint's own topic so mimic joints follow (#205) by James Harton
+
 ## [v0.6.1](https://github.com/beam-bots/bb_kino/compare/v0.6.0...v0.6.1) (2026-12-08)
 
 
