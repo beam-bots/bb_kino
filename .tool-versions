@@ -1,4 +1,4 @@
-erlang 29.2
+erlang 29.2.1
 elixir 1.20.5
-nodejs 26.15.0
-pipx 1.21.3
+nodejs 26.15.1
+pipx 1.22.0
